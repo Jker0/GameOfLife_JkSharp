@@ -1,4 +1,4 @@
-This is Conway's "Game of life" for 1C.
+This is Conway's "Game of life"
 -----------------------
 Download GameOfLife_JkSh_Release.7z
 
