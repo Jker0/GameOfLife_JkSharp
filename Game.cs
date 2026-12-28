@@ -31,15 +31,24 @@ namespace GameOfLife_JkSh
             boardCanvas.UpdateCanvas();
         }
         private static void NextStep(BoardCanvas boardCanvas)
-        {
+        {        
             int CountNearCell = 0;
             int MaxY = boardCanvas.GetLength(0);
             int MaxX = boardCanvas.GetLength(1);
+
+            int[,] AccessArea = new int[MaxY, MaxX]; 
+
+            if (PreliminaryCalculation)
+                FillAccessArea(AccessArea, boardCanvas);
+
             for (int X = 0; X < MaxX; X++)
                 for (int Y = 0; Y < MaxY; Y++)
                 {
                     if (PreliminaryCalculation)
                     {
+                        if (AccessArea[Y, X] == 0)
+                            continue;
+
                         CountNearCell = CountNearCells(X, Y, boardCanvas, MaxX, MaxY);
                         if (boardCanvas[Y, X] == 1 && (CountNearCell < 2 || CountNearCell > 3))
                             boardCanvas[Y, X] = 2;
@@ -58,6 +67,27 @@ namespace GameOfLife_JkSh
                 Turn++;
 
             PreliminaryCalculation = !PreliminaryCalculation;             
+        }
+
+        private static void FillAccessArea(int[,] AccessArea, BoardCanvas boardCanvas)
+        {          
+            int MaxY = AccessArea.GetLength(0);
+            int MaxX = AccessArea.GetLength(1);
+
+            for (int X = 0; X < MaxX; X++)
+                for (int Y = 0; Y < MaxY; Y++)
+                    if (boardCanvas[Y, X] == 1)
+                    {
+                        AccessArea[Y, X] = 1;
+                        AccessArea[ItUP(Y+1, MaxY), ItRight(X-1, MaxX)] = 1;
+                        AccessArea[ItUP(Y+1, MaxY), ItRight(X, MaxX)]   = 1;
+                        AccessArea[ItUP(Y+1, MaxY), ItRight(X+1, MaxX)] = 1;
+                        AccessArea[ItUP(Y, MaxY), ItRight(X-1, MaxX)]   = 1;
+                        AccessArea[ItUP(Y, MaxY), ItRight(X+1, MaxX)]   = 1;
+                        AccessArea[ItUP(Y-1, MaxY), ItRight(X-1, MaxX)] = 1;
+                        AccessArea[ItUP(Y-1, MaxY), ItRight(X, MaxX)]   = 1;
+                        AccessArea[ItUP(Y-1, MaxY), ItRight(X+1, MaxX)] = 1;
+                    }
         }
 
         private static int CountNearCells(int row, int col, BoardCanvas boardCanvas, int MaxX, int MaxY)
